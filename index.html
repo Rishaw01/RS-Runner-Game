@@ -1,34 +1,107 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RS Runner Game</title>
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
+  margin: 0;
+  padding: 12px;
   text-align: center;
   background: skyblue;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
 }
+
+h1 {
+  font-size: clamp(22px, 5vw, 36px);
+}
+
+#score {
+  font-size: 24px;
+}
+
+.game-container {
+  width: 100%;
+  max-width: 700px;
+  margin: auto;
+}
+
 canvas {
+  display: block;
+  width: 100%;
+  height: auto;
   background: lightgreen;
   border: 3px solid black;
-  max-width: 95%;
+  border-radius: 10px;
+  touch-action: manipulation;
 }
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 18px;
+}
+
 button {
-  padding: 12px 25px;
-  font-size: 18px;
+  padding: 15px 30px;
+  font-size: 20px;
+  font-weight: bold;
+  border: none;
+  border-radius: 12px;
+  background: #1565c0;
+  color: white;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#jumpBtn {
+  background: #16a34a;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 10px;
+  }
+
+  .controls {
+    gap: 10px;
+  }
+
+  button {
+    flex: 1;
+    padding: 17px 10px;
+    font-size: 18px;
+  }
 }
 </style>
 </head>
+
 <body>
 
 <h1>🏃 RS RUNNER GAME</h1>
 <h3 id="score">Score: 0</h3>
 
-<canvas id="game" width="700" height="300"></canvas>
-<br>
-<button onclick="jump()">JUMP</button>
-<button onclick="restart()">RESTART</button>
+<div class="game-container">
+  <canvas id="game" width="700" height="300"></canvas>
+
+  <div class="controls">
+    <button id="jumpBtn" onclick="jump()">JUMP</button>
+    <button onclick="restart()">RESTART</button>
+  </div>
+</div>
 
 <script>
 const canvas = document.getElementById("game");
@@ -36,6 +109,7 @@ const ctx = canvas.getContext("2d");
 
 let player = {x:60, y:220, vy:0};
 let obstacle = {x:700, y:230};
+
 let score = 0;
 let gameOver = false;
 let playing = false;
@@ -90,7 +164,9 @@ function drawObstacle() {
 }
 
 function jump() {
-  if (!gameOver && player.y >= 220) {
+  if (gameOver) return;
+
+  if (player.y >= 220) {
     player.vy = -12;
     playing = true;
   }
@@ -104,7 +180,6 @@ function restart() {
   frame = 0;
   gameOver = false;
   playing = false;
-  draw();
 }
 
 function draw() {
@@ -127,6 +202,7 @@ function draw() {
 
   if (playing && !gameOver) {
     frame++;
+
     player.y += player.vy;
     player.vy += 0.6;
 
@@ -142,9 +218,11 @@ function draw() {
       score++;
     }
 
-    if (player.x+30 > obstacle.x &&
-        player.x < obstacle.x+30 &&
-        player.y+30 > obstacle.y) {
+    if (
+      player.x+30 > obstacle.x &&
+      player.x < obstacle.x+30 &&
+      player.y+30 > obstacle.y
+    ) {
       gameOver = true;
     }
   }
@@ -154,15 +232,17 @@ function draw() {
 
   if (gameOver) {
     ctx.fillStyle = "black";
-    ctx.font = "35px Arial";
-    ctx.fillText("GAME OVER!",240,140);
+    ctx.font = "bold 35px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("GAME OVER!",350,140);
+    ctx.textAlign = "left";
   }
-
-  if (!gameOver) requestAnimationFrame(draw);
 }
 
-draw();
+// Touch and mouse controls
+canvas.addEventListener("pointerdown", jump);
 
+// Keyboard control
 document.addEventListener("keydown", e => {
   if (e.code === "Space") {
     e.preventDefault();
@@ -170,7 +250,14 @@ document.addEventListener("keydown", e => {
   }
 });
 
-canvas.addEventListener("click", jump);
+// Game loop
+function gameLoop() {
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
 </script>
+
 </body>
 </html>
