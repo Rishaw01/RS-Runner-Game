@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>RS Runner Game</title>
+<style>
+body {
+  text-align: center;
+  background: skyblue;
+  font-family: Arial;
+}
+canvas {
+  background: lightgreen;
+  border: 3px solid black;
+  max-width: 95%;
+}
+button {
+  padding: 12px 25px;
+  font-size: 18px;
+}
+</style>
+</head>
+<body>
+
+<h1>🏃 RS RUNNER GAME</h1>
+<h3 id="score">Score: 0</h3>
+
+<canvas id="game" width="700" height="300"></canvas>
+<br>
+<button onclick="jump()">JUMP</button>
+<button onclick="restart()">RESTART</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {x:60, y:220, vy:0};
+let obstacle = {x:700, y:230};
+let score = 0;
+let gameOver = false;
+let playing = false;
+let frame = 0;
+
+function drawPlayer() {
+  let x = player.x;
+  let y = player.y;
+
+  // Legs
+  ctx.strokeStyle = "#263238";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(x+15,y+27);
+  ctx.lineTo(x+10+(frame%2)*5,y+35);
+  ctx.moveTo(x+23,y+27);
+  ctx.lineTo(x+28-(frame%2)*5,y+35);
+  ctx.stroke();
+
+  // Body
+  ctx.fillStyle = "#1565c0";
+  ctx.fillRect(x+8,y+13,22,17);
+
+  // Head
+  ctx.fillStyle = "#ffcc99";
+  ctx.beginPath();
+  ctx.arc(x+20,y+8,11,0,Math.PI*2);
+  ctx.fill();
+
+  // Hair
+  ctx.fillStyle = "#263238";
+  ctx.beginPath();
+  ctx.arc(x+19,y+2,9,Math.PI,Math.PI*2);
+  ctx.fill();
+
+  // Eye
+  ctx.fillStyle = "black";
+  ctx.fillRect(x+24,y+7,3,3);
+
+  // Smile
+  ctx.strokeStyle = "black";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(x+22,y+10,4,0,Math.PI/2);
+  ctx.stroke();
+}
+
+function drawObstacle() {
+  ctx.fillStyle = "green";
+  ctx.fillRect(obstacle.x+10,obstacle.y,10,30);
+  ctx.fillRect(obstacle.x,obstacle.y+12,30,18);
+}
+
+function jump() {
+  if (!gameOver && player.y >= 220) {
+    player.vy = -12;
+    playing = true;
+  }
+}
+
+function restart() {
+  player.y = 220;
+  player.vy = 0;
+  obstacle.x = 700;
+  score = 0;
+  frame = 0;
+  gameOver = false;
+  playing = false;
+  draw();
+}
+
+function draw() {
+  ctx.clearRect(0,0,700,300);
+
+  // Ground
+  ctx.fillStyle = "#6b8e23";
+  ctx.fillRect(0,260,700,40);
+
+  // Clouds
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(150,45,18,0,Math.PI*2);
+  ctx.arc(175,45,22,0,Math.PI*2);
+  ctx.arc(200,45,17,0,Math.PI*2);
+  ctx.fill();
+
+  drawPlayer();
+  drawObstacle();
+
+  if (playing && !gameOver) {
+    frame++;
+    player.y += player.vy;
+    player.vy += 0.6;
+
+    if (player.y > 220) {
+      player.y = 220;
+      player.vy = 0;
+    }
+
+    obstacle.x -= 5;
+
+    if (obstacle.x < -30) {
+      obstacle.x = 700;
+      score++;
+    }
+
+    if (player.x+30 > obstacle.x &&
+        player.x < obstacle.x+30 &&
+        player.y+30 > obstacle.y) {
+      gameOver = true;
+    }
+  }
+
+  document.getElementById("score").innerText =
+    "Score: " + score;
+
+  if (gameOver) {
+    ctx.fillStyle = "black";
+    ctx.font = "35px Arial";
+    ctx.fillText("GAME OVER!",240,140);
+  }
+
+  if (!gameOver) requestAnimationFrame(draw);
+}
+
+draw();
+
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") {
+    e.preventDefault();
+    jump();
+  }
+});
+
+canvas.addEventListener("click", jump);
+</script>
+</body>
+</html>
